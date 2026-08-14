@@ -1,0 +1,57 @@
+version: 2
+
+models:
+
+  - name: fct_transactions
+    description: "Deduplicated transaction fact table at one row per transaction, enriched with wallet and merchant attributes."
+    columns:
+      - name: transaction_id
+        description: "Unique identifier for a payment transaction."
+        tests:
+          - not_null
+          - unique
+
+      - name: wallet_id
+        description: "Identifier of the wallet used for the transaction."
+
+      - name: merchant_id
+        description: "Identifier of the merchant associated with the transaction."
+
+      - name: amount_eur
+        description: "Transaction amount converted from cents to euros."
+
+      - name: status
+        description: "Payment transaction status, including authorized, declined, refunded, and reversed."
+
+      - name: created_at
+        description: "Timestamp when the transaction was created."
+
+      - name: merchant_category
+        description: "Merchant segment associated with the transaction."
+
+  - name: agg_monthly_revenue
+    description: "Monthly net revenue by merchant segment. Net revenue is authorized transaction value minus refunds and reversals."
+    columns:
+      - name: month
+        description: "Calendar month of the transaction."
+
+      - name: merchant_category
+        description: "Merchant segment."
+
+      - name: net_revenue
+        description: "Monthly net revenue in euros after subtracting refunds and reversals."
+
+  - name: agg_wallet_activation_cohorts
+    description: "Monthly wallet signup cohorts with 30-day activation performance."
+    columns:
+      - name: cohort_month
+        description: "Month in which wallets in the cohort were created."
+
+      - name: wallets_created
+        description: "Number of wallets created in the cohort month."
+
+      - name: wallets_activated
+        description: "Number of wallets with at least one authorized transaction within 30 days of creation."
+
+      - name: activation_rate_pct
+        description: "Percentage of wallets in the cohort that activated within 30 days."
